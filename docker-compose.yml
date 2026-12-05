@@ -29,6 +29,7 @@ services:
       - "9168:9168/tcp"
       - "10168:10168/tcp"
       - "11168:11168/tcp"
+      - "3136:3136/tcp"
     volumes:
       - chr-data:/data
     tty: true
