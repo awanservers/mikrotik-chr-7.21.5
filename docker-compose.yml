@@ -9,8 +9,6 @@ services:
     environment:
       - RAM_MB=512
       - SMP=1
-      - PORT_FWD_START=10000
-      - PORT_FWD_END=10010
     deploy:
       resources:
         limits:
