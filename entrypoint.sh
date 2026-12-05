@@ -16,8 +16,6 @@ OVMF_VARS="${DATA_DIR}/OVMF_VARS.fd"
 
 # Guest IP di QEMU user-mode (slirp DHCP)
 GUEST_IP="${GUEST_IP:-10.0.2.15}"
-PORT_FWD_START="${PORT_FWD_START:-10000}"
-PORT_FWD_END="${PORT_FWD_END:-10999}"
 
 mkdir -p "${DATA_DIR}"
 
@@ -87,13 +85,6 @@ HOSTFWD=(
 )
 NETDEV_OPTS=$(IFS=,; echo "${HOSTFWD[*]}")
 
-start_port_forwarders() {
-  echo "[chr] Menyiapkan socat forward ${PORT_FWD_START}-${PORT_FWD_END} → ${GUEST_IP}..."
-  for port in $(seq "$PORT_FWD_START" "$PORT_FWD_END"); do
-    socat "TCP-LISTEN:${port},fork,reuseaddr" "TCP:${GUEST_IP}:${port}" >/dev/null 2>&1 &
-  done
-}
-
 wait_for_guest() {
   echo "[chr] Menunggu CHR boot..."
   for _ in $(seq 1 120); do
@@ -104,7 +95,7 @@ wait_for_guest() {
         echo "[chr] Guest ${GUEST_IP} reachable via slirp"
         return 0
       fi
-      echo "[chr] Guest belum reachable via slirp, lanjut socat ke ${GUEST_IP}..."
+      echo "[chr] Guest belum reachable via slirp"
       return 0
     fi
     sleep 2
@@ -116,7 +107,6 @@ echo "[chr] Menjalankan RouterOS CHR (UEFI/OVMF)..."
 echo "[chr] Disk sistem: ${DISK_IMG}"
 echo "[chr] Disk Apps : ${APPS_DISK_IMG} (${APPS_DISK_SIZE})"
 echo "[chr] Akses: Winbox :8291 | WebFig :8080/:8443 | SSH :2222"
-echo "[chr] VPN ports: ${PORT_FWD_START}-${PORT_FWD_END}/tcp"
 
 qemu-system-x86_64 \
   "${QEMU_ACCEL[@]}" \
@@ -137,6 +127,5 @@ qemu-system-x86_64 \
 QEMU_PID=$!
 
 wait_for_guest
-start_port_forwarders
 
 wait "$QEMU_PID"
