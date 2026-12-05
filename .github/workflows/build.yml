@@ -1,0 +1,46 @@
+name: Build CHR Docker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - entrypoint.sh
+      - docker-compose.yml
+      - docker-compose.hub.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download CHR image
+        run: |
+          curl -L -o chr.zip https://download.mikrotik.com/routeros/7.21.5/chr-7.21.5.img.zip
+          unzip -o chr.zip
+          ls -lh chr-*.img
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/awanservers/mikrotik-chr-7.21.5:7.21.5-3168
+            ghcr.io/awanservers/mikrotik-chr-7.21.5:latest
