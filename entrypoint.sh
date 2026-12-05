@@ -59,6 +59,8 @@ HOSTFWD=(
   hostfwd=tcp::9168-:9168
   hostfwd=tcp::10168-:10168
   hostfwd=tcp::11168-:11168
+  # VPN remote access - client clshp151S1-M (Winbox)
+  hostfwd=tcp::3136-:3136
 )
 NETDEV_OPTS=$(IFS=,; echo "${HOSTFWD[*]}")
 
