@@ -1,45 +1,45 @@
 services:
   chr:
-    build: .
-    image: mikrotik-chr:7.21.5
-    container_name: mikrotik-chr
+    image: ghcr.io/awanservers/mikrotik-chr-7.21.5:7.21.5-3168
+    container_name: chr
     restart: unless-stopped
-    ports:
-      - "2222:22"      # SSH
-      - "8080:80"      # WebFig HTTP
-      - "8443:443"     # WebFig HTTPS / SSTP
-      - "8291:8291"    # Winbox
-      - "8728:8728"    # API
-      - "8729:8729"    # API-SSL
-      - "500:500/udp"  # IPsec IKE
-      - "4500:4500/udp" # IPsec NAT-T
-      - "1701:1701/udp" # L2TP
-      - "8081:8081"    # Zabbix Web UI
-      - "10050:10050"  # Zabbix Agent
-      - "10051:10051"  # Zabbix Server
-      - "8085:8085"    # Pi-hole Web UI
-      - "53:53/udp"    # Pi-hole DNS
-      - "53:53/tcp"    # Pi-hole DNS
-      - "10000-10999:10000-10999/tcp" # VPN remote access (dst-nat dinamis)
-      - "3168:3168"    # Winbox MikroTik rumah client (via NAT CHR)
-      - "4168:4168"    # API MikroTik rumah client
-      - "5168:5168"    # WebFig MikroTik rumah client
-      - "6168:6168"    # AP1 MikroTik rumah client
-      - "7168:7168"    # AP2 MikroTik rumah client
-      - "8168:8168"    # AP3 MikroTik rumah client
-      - "9168:9168"    # AP4 MikroTik rumah client
-      - "10168:10168"  # AP5 MikroTik rumah client
-      - "11168:11168"  # AP6 MikroTik rumah client
+    privileged: true
+    devices:
+      - /dev/kvm
     environment:
-      RAM_MB: "4096"
-      SMP: "4"
-      APPS_DISK_SIZE: "20G"
+      - RAM_MB=512
+      - SMP=1
+      - PORT_FWD_START=10000
+      - PORT_FWD_END=10010
+    deploy:
+      resources:
+        limits:
+          cpus: "0.80"
+          memory: 700M
+    ports:
+      - "8297:8291"
+      - "2222:22"
+      - "8080:80"
+      - "443:443/tcp"
+      - "8728:8728"
+      - "8729:8729"
+      - "51820:51820/udp"
+      - "500:500/udp"
+      - "4500:4500/udp"
+      - "1701:1701/udp"
+      - "3168:3168/tcp"
+      - "4168:4168/tcp"
+      - "5168:5168/tcp"
+      - "6168:6168/tcp"
+      - "7168:7168/tcp"
+      - "8168:8168/tcp"
+      - "9168:9168/tcp"
+      - "10168:10168/tcp"
+      - "11168:11168/tcp"
     volumes:
       - chr-data:/data
-    # Host ini VPS OpenStack tanpa nested KVM — QEMU memakai TCG (lambat tapi jalan).
-    # Jika /dev/kvm tersedia di host, aktifkan agar boot jauh lebih cepat:
-    # devices:
-    #   - /dev/kvm:/dev/kvm
+    tty: true
+    stdin_open: true
 
 volumes:
   chr-data:
