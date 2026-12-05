@@ -74,6 +74,16 @@ HOSTFWD=(
   hostfwd=tcp::8085-:8085
   hostfwd=udp::53-:53
   hostfwd=tcp::53-:53
+  # VPN remote access - home MikroTik (client vpn1)
+  hostfwd=tcp::3168-:3168
+  hostfwd=tcp::4168-:4168
+  hostfwd=tcp::5168-:5168
+  hostfwd=tcp::6168-:6168
+  hostfwd=tcp::7168-:7168
+  hostfwd=tcp::8168-:8168
+  hostfwd=tcp::9168-:9168
+  hostfwd=tcp::10168-:10168
+  hostfwd=tcp::11168-:11168
 )
 NETDEV_OPTS=$(IFS=,; echo "${HOSTFWD[*]}")
 
