@@ -9,11 +9,6 @@ services:
     environment:
       - RAM_MB=512
       - SMP=1
-    deploy:
-      resources:
-        limits:
-          cpus: "0.80"
-          memory: 700M
     ports:
       - "8297:8291"
       - "2222:22"
