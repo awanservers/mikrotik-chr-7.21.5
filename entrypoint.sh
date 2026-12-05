@@ -56,14 +56,6 @@ HOSTFWD=(
   hostfwd=udp::500-:500
   hostfwd=udp::4500-:4500
   hostfwd=udp::1701-:1701
-  # Zabbix App
-  hostfwd=tcp::8081-:8081
-  hostfwd=tcp::10050-:10050
-  hostfwd=tcp::10051-:10051
-  # Pi-hole App
-  hostfwd=tcp::8085-:8085
-  hostfwd=udp::53-:53
-  hostfwd=tcp::53-:53
   # VPN remote access - home MikroTik (client vpn1)
   hostfwd=tcp::3168-:3168
   hostfwd=tcp::4168-:4168
