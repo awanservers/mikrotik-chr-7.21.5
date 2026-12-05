@@ -21,6 +21,15 @@ services:
       - "53:53/udp"    # Pi-hole DNS
       - "53:53/tcp"    # Pi-hole DNS
       - "10000-10999:10000-10999/tcp" # VPN remote access (dst-nat dinamis)
+      - "3168:3168"    # Winbox MikroTik rumah client (via NAT CHR)
+      - "4168:4168"    # API MikroTik rumah client
+      - "5168:5168"    # WebFig MikroTik rumah client
+      - "6168:6168"    # AP1 MikroTik rumah client
+      - "7168:7168"    # AP2 MikroTik rumah client
+      - "8168:8168"    # AP3 MikroTik rumah client
+      - "9168:9168"    # AP4 MikroTik rumah client
+      - "10168:10168"  # AP5 MikroTik rumah client
+      - "11168:11168"  # AP6 MikroTik rumah client
     environment:
       RAM_MB: "4096"
       SMP: "4"
