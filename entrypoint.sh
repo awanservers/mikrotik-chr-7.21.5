@@ -7,10 +7,8 @@ DISK_IMG="${DATA_DIR}/chr-disk.img"
 RAM_MB="${RAM_MB:-512}"
 SMP="${SMP:-1}"
 
-# OVMF (UEFI) — CHR 7.x x86 raw image pakai EFI/BOOT, MBR boot code kosong
-OVMF_CODE="${OVMF_CODE:-/usr/share/OVMF/OVMF_CODE_4M.fd}"
-OVMF_VARS_TEMPLATE="${OVMF_VARS_TEMPLATE:-/usr/share/OVMF/OVMF_VARS_4M.fd}"
-OVMF_VARS="${DATA_DIR}/OVMF_VARS.fd"
+# SeaBIOS — CHR 7.21.5 raw image boot via MBR (partisi Linux 0x83, bukan EFI System Partition), jadi UEFI/OVMF tidak bisa boot, harus pakai BIOS legacy
+SEABIOS="${SEABIOS:-/usr/share/seabios/bios-256k.bin}"
 
 # Guest IP di QEMU user-mode (slirp DHCP)
 GUEST_IP="${GUEST_IP:-10.0.2.15}"
@@ -27,13 +25,8 @@ if [[ ! -f "${DISK_IMG}" ]]; then
   cp -f "${CHR_BASE_IMG}" "${DISK_IMG}"
 fi
 
-if [[ ! -f "${OVMF_VARS}" ]]; then
-  echo "[chr] Menyiapkan variabel firmware UEFI (OVMF)..."
-  cp -f "${OVMF_VARS_TEMPLATE}" "${OVMF_VARS}"
-fi
-
-if [[ ! -f "${OVMF_CODE}" ]]; then
-  echo "[chr] ERROR: OVMF tidak ditemukan di ${OVMF_CODE}" >&2
+if [[ ! -f "${SEABIOS}" ]]; then
+  echo "[chr] ERROR: SeaBIOS tidak ditemukan di ${SEABIOS}" >&2
   exit 1
 fi
 
@@ -87,7 +80,7 @@ wait_for_guest() {
   echo "[chr] WARNING: timeout menunggu CHR boot"
 }
 
-echo "[chr] Menjalankan RouterOS CHR (UEFI/OVMF)..."
+echo "[chr] Menjalankan RouterOS CHR (SeaBIOS)..."
 echo "[chr] Disk sistem: ${DISK_IMG}"
 echo "[chr] Akses: Winbox :8291 | WebFig :8080/:8443 | SSH :2222"
 
@@ -96,8 +89,7 @@ qemu-system-x86_64 \
   -machine q35 \
   -m "${RAM_MB}" \
   -smp "${SMP}" \
-  -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}" \
-  -drive "if=pflash,format=raw,file=${OVMF_VARS}" \
+  -bios "${SEABIOS}" \
   -drive "file=${DISK_IMG},format=raw,if=virtio" \
   -netdev "user,id=net0,${NETDEV_OPTS}" \
   -device virtio-net-pci,netdev=net0 \
