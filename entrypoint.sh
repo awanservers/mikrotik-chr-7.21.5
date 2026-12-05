@@ -4,8 +4,6 @@ set -euo pipefail
 CHR_BASE_IMG="${CHR_BASE_IMG:-/opt/chr/chr.img}"
 DATA_DIR="${DATA_DIR:-/data}"
 DISK_IMG="${DATA_DIR}/chr-disk.img"
-APPS_DISK_IMG="${DATA_DIR}/chr-apps.img"
-APPS_DISK_SIZE="${APPS_DISK_SIZE:-20G}"
 RAM_MB="${RAM_MB:-512}"
 SMP="${SMP:-1}"
 
@@ -27,12 +25,6 @@ fi
 if [[ ! -f "${DISK_IMG}" ]]; then
   echo "[chr] Menyalin image CHR ke volume data (raw)..."
   cp -f "${CHR_BASE_IMG}" "${DISK_IMG}"
-fi
-
-# Disk kedua untuk RouterOS Apps/Containers (ext4 via /disk)
-if [[ ! -f "${APPS_DISK_IMG}" ]]; then
-  echo "[chr] Membuat disk Apps ${APPS_DISK_SIZE} di ${APPS_DISK_IMG}..."
-  qemu-img create -f raw "${APPS_DISK_IMG}" "${APPS_DISK_SIZE}"
 fi
 
 if [[ ! -f "${OVMF_VARS}" ]]; then
@@ -105,7 +97,6 @@ wait_for_guest() {
 
 echo "[chr] Menjalankan RouterOS CHR (UEFI/OVMF)..."
 echo "[chr] Disk sistem: ${DISK_IMG}"
-echo "[chr] Disk Apps : ${APPS_DISK_IMG} (${APPS_DISK_SIZE})"
 echo "[chr] Akses: Winbox :8291 | WebFig :8080/:8443 | SSH :2222"
 
 qemu-system-x86_64 \
@@ -116,7 +107,6 @@ qemu-system-x86_64 \
   -drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE}" \
   -drive "if=pflash,format=raw,file=${OVMF_VARS}" \
   -drive "file=${DISK_IMG},format=raw,if=virtio" \
-  -drive "file=${APPS_DISK_IMG},format=raw,if=virtio" \
   -netdev "user,id=net0,${NETDEV_OPTS}" \
   -device virtio-net-pci,netdev=net0 \
   -nographic \
